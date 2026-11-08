@@ -1,7 +1,7 @@
-NAME        = HumanGL
+NAME        = matrix
 CC          = clang++
 # CFLAGS      = -Wall -Wextra -Werror -std=c++17
-CFLAGS      = -Wall -Wextra -std=c++17
+CFLAGS      = -Wall -Wextra -std=c++17 -g3
 IFLAGS      = -Iinclude -Iinclude/Members
 
 SRC_DIR     = src
@@ -11,12 +11,12 @@ SRC         = $(wildcard $(SRC_DIR)/*.cpp) $(wildcard $(SRC_DIR)/*/*.cpp)
 OBJ         = $(SRC:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 CMD         = $(OBJ:%.o=%.o.json)
 
-LIBS        = -lglfw -lGL -lGLEW
+# LIBS        = -lglfw -lGL -lGLEW
 
 
 all: $(NAME)
 
-$(NAME): $(OBJ)
+$(NAME): $(OBJ) include/Matrix.hpp
 	$(CC) $(CFLAGS) $(IFLAGS) $(OBJ) -o $(NAME) $(LIBS)
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp

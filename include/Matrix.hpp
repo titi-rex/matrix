@@ -3,42 +3,39 @@
 
 #include <array>
 #include <cstddef>
+#include <cstring>
+#include <iostream>
+#include <ostream>
 #include <string>
 
-template<typename T>
-struct result
-{
-    T    inner;
-    bool ok;
-};
-
-// forward
+// forward declaration
 template<size_t N, size_t M, typename T>
 class Matrix;
-
-template<size_t N, size_t M, typename T>
-using cr_mat = const Matrix<N, M, T>&;
 
 // Vector
 template<size_t N, typename T = int>
 using Vector = Matrix<N, 1, T>;
 
 // Matrix
-template<size_t N, size_t M = N, typename T = int>
+template<size_t COLUMNS, size_t ROWS = COLUMNS, typename TYPE = int>
 class Matrix
 {
   private:
-    const size_t n = N;
-    const size_t m = M;
-    T            e[N * M];
+    const size_t c = COLUMNS;
+    const size_t r = ROWS;
+    TYPE         e[COLUMNS * ROWS];
 
   public:
-    Matrix();
-    Matrix(Matrix&&)                  = delete;
+    Matrix() { std::memset(this->e, 0, COLUMNS * ROWS * sizeof(TYPE)); };
+
+    Matrix(TYPE vals[COLUMNS * ROWS])
+    { std::memcpy(this->e, vals, COLUMNS * ROWS * sizeof(TYPE)); };
+
+    Matrix(Matrix&& m);
     Matrix& operator =(const Matrix&) = delete;
     Matrix& operator =(Matrix&&)      = delete;
-    Matrix(const Matrix& r);
-    ~Matrix();
+    Matrix(const Matrix& r)           = delete;
+    ~Matrix() {};
 
     /* accumulator */
     // bool square() const;
@@ -50,63 +47,146 @@ class Matrix
     /* pure */
 
     // helper
-    friend size_t len(const Matrix& m);
-    friend size_t shape(const Matrix& m);
-    friend bool   square(const Matrix& m);
 
-    friend std::string   string(const Matrix& m);
-    friend std::ostream& operator <<(std::ostream& out, const Matrix& v);
+    /*
+     * Return the Matrix len (number of element).
+     */
+    friend size_t len(const Matrix& m) { return m.r * m.c; };
+
+    /**
+     * Matrix shapes.
+     */
+    typedef enum
+    {
+        LINE,
+        COLUMN,
+        SQUARE,
+        COMMON,
+    } SHAPE;
+
+    /**
+     * Return the matrix's shape.
+     */
+    friend SHAPE shape(const Matrix& m)
+    {
+        if (m.r == m.c) { return SQUARE; }
+        if (m.r == 1) { return LINE; }
+        if (m.c == 1) { return COLUMN; }
+        return COMMON;
+    };
+
+    /**
+     * Return true is the Matrix is square.
+     */
+    friend bool square(const Matrix& m)
+    {
+        if (m.r == m.c) return true;
+        else return false;
+    };
+
+    // TODO:
+    // friend std::string string(const Matrix& m);
+
+    /**
+     * Print the matrice element.
+     */
+    friend std::ostream& operator <<(std::ostream& out, const Matrix& v)
+    {
+        for (size_t i = 0; i < v.r; ++i)
+        {
+            for (size_t j = 0; j < v.c; ++j) { out << v.e[i + j] << " "; }
+            out << std::endl;
+        }
+        return out;
+    };
 
     // 00
-    friend Matrix add(const Matrix& a, const Matrix& b);
-    friend Matrix sub(const Matrix& a, const Matrix& b);
-    friend Matrix scl(const Matrix& m, const T);
+    /**
+     * Matrix addition.
+     */
+    friend Matrix add(const Matrix& a, const Matrix& b)
+    {
+        Matrix c;
+
+        for (size_t i = 0; i < COLUMNS * ROWS; ++i) { c.e[i] = a.e[i] + b.e[i]; }
+
+        return c;
+    };
+
+    /**
+     * Matrix substraction.
+     */
+    friend Matrix sub(const Matrix& a, const Matrix& b)
+    {
+        Matrix c;
+
+        for (size_t i = 0; i < COLUMNS * ROWS; ++i) { c.e[i] = a.e[i] - b.e[i]; }
+
+        return c;
+    };
+
+    /**
+     * Multiplication by a scalar.
+     */
+    friend Matrix scl(const Matrix& m, const TYPE s)
+    {
+        Matrix c;
+
+        for (size_t i = 0; i < COLUMNS * ROWS; ++i) { c.e[i] = m.e[i] * s; }
+
+        return c;
+    };
 
     // 01
-    friend Vector<N, T> linear_combination(std::array<Vector<N, T>, N>, std::array<T, N>);
+    friend Vector<COLUMNS, TYPE>
+        linear_combination(std::array<Vector<COLUMNS, TYPE>, COLUMNS>, std::array<TYPE, COLUMNS>);
 
     // 02
-    friend Vector<N, T> lerp(const Vector<N, T>& u, const Vector<N, T>& v, float t);
+    friend Vector<COLUMNS, TYPE>
+    lerp(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v, float t);
 
     // 03
-    friend T dot(const Vector<N, T>& u, const Vector<N, T>& v);
+    friend TYPE dot(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v);
 
     // 04
-    friend float norm_1(const Vector<N, T>& v);
-    friend float norm(const Vector<N, T>& v);
-    friend float norm_inf(const Vector<N, T>& v);
+    friend float norm_1(const Vector<COLUMNS, TYPE>& v);
+    friend float norm(const Vector<COLUMNS, TYPE>& v);
+    friend float norm_inf(const Vector<COLUMNS, TYPE>& v);
 
     // 05
-    friend float angle_cos(const Vector<N, T>& u, const Vector<N, T>& v);
+    friend float angle_cos(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v);
 
     // 06
-    friend Vector<3, T> cross(const Vector<3, T>& u, const Vector<3, T>& v);
+    friend Vector<3, TYPE> cross(const Vector<3, TYPE>& u, const Vector<3, TYPE>& v);
 
     // 07
-    friend Vector<N, T> mul_vec(const Matrix<N, M, T>& a, const Vector<M, T>& b);
+    friend Vector<COLUMNS, TYPE>
+    mul_vec(const Matrix<COLUMNS, ROWS, TYPE>& a, const Vector<ROWS, TYPE>& b);
+
     template<size_t P>
-    friend Matrix<N, M, T> mul_mat(const Matrix<N, M, T>& a, const Matrix<M, P, T>& b);
+    friend Matrix<COLUMNS, ROWS, TYPE>
+    mul_mat(const Matrix<COLUMNS, ROWS, TYPE>& a, const Matrix<ROWS, P, TYPE>& b);
 
     // 08
-    friend Matrix<N, N, T> trace(const Matrix<N, N, T>& m);
+    friend Matrix<COLUMNS, COLUMNS, TYPE> trace(const Matrix<COLUMNS, COLUMNS, TYPE>& m);
 
     // 09
-    friend Matrix<M, N, T> transpose(const Matrix<N, M, T>& m);
+    friend Matrix<ROWS, COLUMNS, TYPE> transpose(const Matrix<COLUMNS, ROWS, TYPE>& m);
 
     // 10
     friend Matrix row_echelon(const Matrix& m);
 
     // 11
-    friend T determinant(const Matrix& m);
+    friend TYPE determinant(const Matrix& m);
 
     // 12
-    friend Matrix<N, N, T>* inverse(const Matrix<N, N, T>& m);
+    friend Matrix<COLUMNS, COLUMNS, TYPE>* inverse(const Matrix<COLUMNS, COLUMNS, TYPE>& m);
 
     // 13
     friend size_t rank(const Matrix& m);
 
     // 14
-    friend Matrix<4, 4, T> projection(float fov, float ratio, float near, float far);
+    friend Matrix<4, 4, TYPE> projection(float fov, float ratio, float near, float far);
 };
 
 #endif

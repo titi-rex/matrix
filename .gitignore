@@ -4,3 +4,4 @@ build/
 *.o
 *.o.json
 *.out
+*.pdf
