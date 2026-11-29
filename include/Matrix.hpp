@@ -1,7 +1,7 @@
 #ifndef MATRIX_HPP
 #define MATRIX_HPP
 
-#include <array>
+#include <vector>
 #include <cstddef>
 #include <cstring>
 #include <iostream>
@@ -32,9 +32,23 @@ class Matrix
     { std::memcpy(this->e, vals, COLUMNS * ROWS * sizeof(TYPE)); };
 
     Matrix(Matrix&& m);
-    Matrix& operator =(const Matrix&) = delete;
-    Matrix& operator =(Matrix&&)      = delete;
-    Matrix(const Matrix& r)           = delete;
+
+    Matrix& operator =(const Matrix& r)
+    {
+        if (this == &r) return *this;
+        std::memcpy(this->e, r.e, COLUMNS * ROWS * sizeof(TYPE));
+        return *this;
+    };
+
+    Matrix& operator =(Matrix&& r)
+    {
+        if (this == &r) return *this;
+        std::memcpy(this->e, r.e, COLUMNS * ROWS * sizeof(TYPE));
+        return *this;
+    };
+
+    Matrix(const Matrix& r) { std::memcpy(this->e, r.e, COLUMNS * ROWS * sizeof(TYPE)); };
+
     ~Matrix() {};
 
     /* accumulator */
@@ -138,8 +152,14 @@ class Matrix
     };
 
     // 01
-    friend Vector<COLUMNS, TYPE>
-        linear_combination(std::array<Vector<COLUMNS, TYPE>, COLUMNS>, std::array<TYPE, COLUMNS>);
+    friend Vector<COLUMNS, TYPE> linear_combination(std::vector<Vector<COLUMNS, TYPE>>& u, std::vector<TYPE>& coefs)
+    {
+        Vector<COLUMNS, TYPE> res;
+
+        for (size_t i = 0; i < u.size() && i < coefs.size(); ++i) { res = add(res, scl(u[i], coefs[i])); }
+
+        return res;
+    };
 
     // 02
     friend Vector<COLUMNS, TYPE>
