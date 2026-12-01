@@ -1,12 +1,12 @@
 #ifndef MATRIX_HPP
 #define MATRIX_HPP
 
-#include <vector>
 #include <cstddef>
 #include <cstring>
 #include <iostream>
 #include <ostream>
 #include <string>
+#include <vector>
 
 // forward declaration
 template<size_t N, size_t M, typename T>
@@ -152,18 +152,23 @@ class Matrix
     };
 
     // 01
-    friend Vector<COLUMNS, TYPE> linear_combination(std::vector<Vector<COLUMNS, TYPE>>& u, std::vector<TYPE>& coefs)
+    friend Vector<COLUMNS, TYPE>
+    linear_combination(std::vector<Vector<COLUMNS, TYPE>>& u, std::vector<TYPE>& coefs)
     {
         Vector<COLUMNS, TYPE> res;
 
-        for (size_t i = 0; i < u.size() && i < coefs.size(); ++i) { res = add(res, scl(u[i], coefs[i])); }
+        for (size_t i = 0; i < u.size() && i < coefs.size(); ++i)
+        {
+            res = add(res, scl(u[i], coefs[i]));
+        }
 
         return res;
     };
 
     // 02
     friend Vector<COLUMNS, TYPE>
-    lerp(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v, float t);
+    lerp(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v, float t)
+    { return add(scl(u, 1 - t), scl(v, t)); };
 
     // 03
     friend TYPE dot(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v);
@@ -206,7 +211,7 @@ class Matrix
     friend size_t rank(const Matrix& m);
 
     // 14
-    friend Matrix<4, 4, TYPE> projection(float fov, float ratio, float near, float far);
+    // friend Matrix<4, 4, TYPE> projection(float fov, float ratio, float near, float far);
 };
 
 #endif
