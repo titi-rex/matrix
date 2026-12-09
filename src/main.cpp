@@ -1,7 +1,7 @@
 #include "Matrix.hpp"
 #include "fr.hpp"
-#include <vector>
 #include <iostream>
+#include <vector>
 
 entier principale(vide)
 {
@@ -18,11 +18,16 @@ entier principale(vide)
     Vector<3> c = linear_combination(u, coefs);
     std::cout << "c: " << c << std::endl;
 
-
     Vector<2, float> l1((float[]) { 2, 1 });
     Vector<2, float> l2((float[]) { 4, 2 });
 
-    Vector<2, float> lp = lerp( l1, l2, 0.3 );
+    Vector<2, float> lp = lerp(l1, l2, 0.3);
     std::cout << "lp: " << lp << std::endl;
+
+    Vector<2> d1((int[]) { -1, 6 });
+    Vector<2> d2((int[]) { 3, 2 });
+
+    auto dt = dot(d1, d2);
+    std::cout << "dot: " << dt << std::endl;
 
 }

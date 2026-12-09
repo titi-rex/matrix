@@ -171,7 +171,14 @@ class Matrix
     { return add(scl(u, 1 - t), scl(v, t)); };
 
     // 03
-    friend TYPE dot(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v);
+    friend TYPE dot(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v)
+    {
+        TYPE r = 0;
+
+        for (size_t i = 0; i < COLUMNS; ++i) { r += u.e[i] * v.e[i]; }
+
+        return r;
+    };
 
     // 04
     friend float norm_1(const Vector<COLUMNS, TYPE>& v);
