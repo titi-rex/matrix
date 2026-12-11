@@ -1,6 +1,7 @@
 #ifndef MATRIX_HPP
 #define MATRIX_HPP
 
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <iostream>
@@ -181,9 +182,32 @@ class Matrix
     };
 
     // 04
-    friend float norm_1(const Vector<COLUMNS, TYPE>& v);
-    friend float norm(const Vector<COLUMNS, TYPE>& v);
-    friend float norm_inf(const Vector<COLUMNS, TYPE>& v);
+    friend float norm_1(const Vector<COLUMNS, TYPE>& v)
+    {
+        float r = 0;
+
+        for (size_t i = 0; i < COLUMNS; ++i) { r += std::abs(v.e[i]); }
+
+        return r;
+    };
+
+    friend float norm(const Vector<COLUMNS, TYPE>& v)
+    {
+        float r = 0;
+
+        for (size_t i = 0; i < COLUMNS; ++i) { r += std::pow(v.e[i], 2); }
+
+        return std::pow(r, 0.5);
+    };
+
+    friend float norm_inf(const Vector<COLUMNS, TYPE>& v)
+    {
+        TYPE max = v.e[0];
+
+        for (size_t i = 0; i < COLUMNS; ++i) { max = std::max(max, std::abs(v.e[i])); }
+
+        return static_cast<float>(max);
+    };
 
     // 05
     friend float angle_cos(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v);

@@ -30,4 +30,13 @@ entier principale(vide)
     auto dt = dot(d1, d2);
     std::cout << "dot: " << dt << std::endl;
 
+
+
+    Vector<3> n1((int[]){0,0,0});
+    printf("%f, %f, %f\n", norm_1(n1), norm(n1), norm_inf(n1)); // 0.0, 0.0, 0.0
+    Vector<3> n2((int[]){1,2,3});
+    printf("%f, %f, %f\n", norm_1(n2), norm(n2), norm_inf(n2)); // 6.0, 3.74165738, 3.0
+    Vector<2> n3((int[]){-1,-2});
+    printf("%f, %f, %f\n", norm_1(n3), norm(n3), norm_inf(n3)); // 3.0, 2.236067977, 2.0
+
 }
