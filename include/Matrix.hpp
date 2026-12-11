@@ -210,7 +210,14 @@ class Matrix
     };
 
     // 05
-    friend float angle_cos(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v);
+    friend float angle_cos(const Vector<COLUMNS, TYPE>& u, const Vector<COLUMNS, TYPE>& v)
+    {
+        float d  = dot(u, v);
+        float nu = norm(u);
+        float nv = norm(v);
+
+        return d / (nu * nv);
+    };
 
     // 06
     friend Vector<3, TYPE> cross(const Vector<3, TYPE>& u, const Vector<3, TYPE>& v);
